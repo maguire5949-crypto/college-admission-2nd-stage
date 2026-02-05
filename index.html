@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>作伙學 | 大學申請入學第二階段準備指南</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 和 ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- 引入 Babel 用於解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.3s ease-out forwards;
+        }
+        body {
+            font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden; 
+        }
+        button {
+            touch-action: manipulation;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- 1. Icons Components ---
+        const IconBase = ({ children, size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        
+        const Star = (p) => <IconBase {...p}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></IconBase>;
+        const Target = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></IconBase>;
+        const PenTool = (p) => <IconBase {...p}><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></IconBase>;
+        const Layout = (p) => <IconBase {...p}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></IconBase>;
+        const HelpCircle = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></IconBase>;
+        const ChevronDown = (p) => <IconBase {...p}><polyline points="6 9 12 15 18 9"/></IconBase>;
+        const ChevronUp = (p) => <IconBase {...p}><polyline points="18 15 12 9 6 15"/></IconBase>;
+        const Check = (p) => <IconBase {...p}><polyline points="20 6 9 17 4 12"/></IconBase>;
+        const BookOpen = (p) => <IconBase {...p}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>;
+        const BarChart = (p) => <IconBase {...p}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></IconBase>;
+        const Search = (p) => <IconBase {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></IconBase>;
+        const Briefcase = (p) => <IconBase {...p}><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></IconBase>;
+        const Lightbulb = (p) => <IconBase {...p}><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 12 2a4.65 4.65 0 0 0-4.5 9.5c.7.76 1.15 1.52 1.34 2.5"/></IconBase>;
+        const RefreshCw = (p) => <IconBase {...p}><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></IconBase>;
+        const Clock = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></IconBase>;
+        const List = (p) => <IconBase {...p}><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></IconBase>;
+        const Eye = (p) => <IconBase {...p}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></IconBase>;
+        const Filter = (p) => <IconBase {...p}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></IconBase>;
+        const Users = (p) => <IconBase {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>;
+        const MessageSquare = (p) => <IconBase {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></IconBase>;
+        const Square = (p) => <IconBase {...p}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></IconBase>;
+        const CheckSquare = (p) => <IconBase {...p}><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></IconBase>;
+        const Info = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></IconBase>;
+        const AlertTriangle = (p) => <IconBase {...p}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></IconBase>;
+        const ArrowRight = (p) => <IconBase {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></IconBase>;
+        const ChevronRight = (p) => <IconBase {...p}><polyline points="9 18 15 12 9 6"/></IconBase>;
+        const FileText = (p) => <IconBase {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></IconBase>;
+        const Compass = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></IconBase>;
+        const ThumbsUp = (p) => <IconBase {...p}><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></IconBase>;
+        const XCircle = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></IconBase>;
+        const Calculator = (p) => <IconBase {...p}><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></IconBase>;
+
+        // --- 2. Shared Components ---
+
+        const FlipCard = ({ frontTitle, frontIcon, frontSubtitle, backTitle, backContent, backTags, colorTheme = "emerald" }) => {
+            const [isFlipped, setIsFlipped] = useState(false);
+
+            const themes = {
+                emerald: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-800", icon: "text-emerald-600", tag: "bg-emerald-100 text-emerald-800", iconBg: "bg-emerald-50", iconColor: "text-emerald-600" },
+                blue: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-800", icon: "text-blue-600", tag: "bg-blue-100 text-blue-800", iconBg: "bg-blue-50", iconColor: "text-blue-600" },
+                purple: { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-800", icon: "text-purple-600", tag: "bg-purple-100 text-purple-800", iconBg: "bg-purple-50", iconColor: "text-purple-600" },
+                amber: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-800", icon: "text-amber-600", tag: "bg-amber-100 text-amber-800", iconBg: "bg-amber-50", iconColor: "text-amber-600" },
+                rose: { bg: "bg-rose-50", border: "border-rose-200", text: "text-rose-800", icon: "text-rose-600", tag: "bg-rose-100 text-rose-800", iconBg: "bg-rose-50", iconColor: "text-rose-600" },
+            };
+            const theme = themes[colorTheme] || themes.emerald;
+
+            return (
+                <div className="group perspective h-72 w-full cursor-pointer touch-manipulation" onClick={() => setIsFlipped(!isFlipped)}>
+                    <div className={`relative w-full h-full transition-all duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+                        <div className={`absolute w-full h-full backface-hidden rounded-2xl shadow-sm hover:shadow-lg bg-white p-6 flex flex-col justify-center items-center text-center transition-all border-t-4 ${theme.border}`}>
+                            <div className={`${theme.iconBg} ${theme.iconColor} w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center mb-4 md:mb-6 transform md:group-hover:scale-110 transition-transform duration-300`}>{frontIcon}</div>
+                            <h4 className={`text-lg md:text-xl font-bold ${theme.text} mb-2 md:mb-3`}>{frontTitle}</h4>
+                            <p className="text-sm text-slate-600 px-2">{frontSubtitle}</p>
+                            <div className="absolute top-4 right-4 text-slate-300 group-hover:text-slate-500 transition-all duration-300"><RefreshCw size={20} className="group-hover:rotate-180 transition-transform duration-500" /></div>
+                        </div>
+                        <div className={`absolute w-full h-full backface-hidden rounded-2xl shadow-md border border-slate-100 bg-white p-5 md:p-6 rotate-y-180 flex flex-col overflow-y-auto border-t-4 ${theme.border} text-left`}>
+                            <h4 className="font-bold text-slate-800 mb-3 text-base md:text-lg border-b pb-2 flex items-center">{backTitle}</h4>
+                            <div className="text-sm text-slate-600 leading-relaxed md:leading-7 mb-4 flex-grow">{backContent}</div>
+                            {backTags && (<div className="flex flex-wrap gap-1.5 mt-auto">{backTags.map((tag, i) => (<span key={i} className={`text-[10px] px-2 py-1 rounded font-medium ${theme.tag}`}>#{tag}</span>))}</div>)}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const QAItem = ({ question, answer, tag }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className={`border rounded-2xl overflow-hidden mb-4 transition-all duration-300 ${isOpen ? 'bg-indigo-50/50 border-indigo-200 shadow-sm' : 'bg-white border-slate-200 hover:border-indigo-100'}`}>
+                    <button onClick={() => setIsOpen(!isOpen)} className="w-full px-5 py-5 text-left flex justify-between items-start group">
+                        <div className="flex-1 pr-4">
+                            <span className="inline-block bg-slate-100 text-slate-500 text-xs font-bold px-2 py-1 rounded mb-2 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors">#{tag}</span>
+                            <h4 className={`font-bold text-base md:text-lg leading-snug transition-colors ${isOpen ? 'text-indigo-800' : 'text-slate-800 group-hover:text-indigo-600'}`}>{question}</h4>
+                        </div>
+                        <span className={`text-slate-400 shrink-0 transition-transform duration-300 mt-1 ${isOpen ? 'rotate-180 text-indigo-500' : ''}`}><ChevronDown size={24} /></span>
+                    </button>
+                    {isOpen && (<div className="px-6 pb-6 pt-0 animate-fade-in"><div className="h-px w-full bg-indigo-100 mb-4"></div><p className="text-slate-700 text-sm md:text-base leading-relaxed md:leading-7 whitespace-pre-wrap">{answer}</p></div>)}
+                </div>
+            );
+        };
+
+        // --- 3. Chapter Components ---
+
+        // Ch1: 審查原則
+        const Chapter1 = () => {
+            return (
+                <div className="space-y-10 md:space-y-14 animate-fade-in">
+                    <div className="text-center space-y-4 px-2">
+                        <h2 className="text-3xl md:text-4xl font-bold text-slate-800">掌握 <span className="text-amber-500">三重二不</span> 審查原則</h2>
+                        <p className="text-slate-600 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
+                            這不是口號，而是大學教授審查的共識。下方整理了教授的審查視角，幫助你精準命中靶心。
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                        <FlipCard 
+                            colorTheme="emerald"
+                            frontIcon={<Star size={32}/>}
+                            frontTitle="1. 重視基本素養所展現的核心能力"
+                            frontSubtitle="分數不是唯一，教授更看重解決問題與學習態度。"
+                            backTitle="審查內涵解析"
+                            backContent={
+                                <div>
+                                    <p className="mb-3 text-sm md:text-base text-slate-700 leading-relaxed">校系審查不是「集點積分」制的加總，而是從資料中綜合研判學生是否具備：</p>
+                                    <ul className="list-disc list-inside text-sm space-y-2 text-slate-700 font-bold">
+                                        <li>解決問題的能力</li>
+                                        <li>學習熱忱與主動性</li>
+                                        <li>邏輯推理能力</li>
+                                        <li>溝通表達與團隊合作</li>
+                                    </ul>
+                                </div>
+                            }
+                            backTags={["核心素養", "綜合評量"]}
+                        />
+                        <FlipCard 
+                            colorTheme="emerald"
+                            frontIcon={<BookOpen size={32}/>}
+                            frontTitle="2. 重視校內的學習活動"
+                            frontSubtitle="回歸校園，平時的課堂表現才是審查重心。"
+                            backTitle="審查內涵解析"
+                            backContent={
+                                <div>
+                                    <p className="mb-3 text-sm md:text-base text-slate-700 leading-relaxed">審查重心已明確聚焦於高中校內的學習活動，而非校外競賽。重點項目包含：</p>
+                                    <ul className="list-disc list-inside text-sm space-y-2 text-slate-700">
+                                        <li><b>修課紀錄</b>：部定必修、加深加廣選修。</li>
+                                        <li><b>課程學習成果</b>：書面報告、實作作品、自然探究與社會探究。</li>
+                                        <li><b>多元表現</b>：校內的社團活動、擔任幹部、自主學習計畫。</li>
+                                    </ul>
+                                </div>
+                            }
+                            backTags={["課程成果", "校內表現"]}
+                        />
+                        <FlipCard 
+                            colorTheme="emerald"
+                            frontIcon={<PenTool size={32}/>}
+                            frontTitle="3. 重視資料真實性及學生自主準備"
+                            frontSubtitle="誠實呈現，展現你的獨特性與成長過程。"
+                            backTitle="審查內涵解析"
+                            backContent={
+                                <div>
+                                    <p className="mb-3 text-sm md:text-base text-slate-700 leading-relaxed">教授重視的是學生「親自完成」且「真實」的資料：</p>
+                                    <ul className="list-disc list-inside text-sm space-y-2 text-slate-700">
+                                        <li><b>真實性</b>：內容需為學生個人的學習產出，非他人代工。</li>
+                                        <li><b>自主準備</b>：展現學習動機與努力過程。</li>
+                                        <li><b>歷程反思</b>：說明「為什麼做」、「遇到什麼困難」、「如何解決」。</li>
+                                    </ul>
+                                </div>
+                            }
+                            backTags={["真實性", "自主準備", "歷程反思"]}
+                        />
+                    </div>
+
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                            <span className="bg-rose-100 text-rose-600 p-2 rounded-lg mr-3"><IconBase size={24}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></IconBase></span>
+                            兩大迷思破解 (二不)
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                            <FlipCard 
+                                colorTheme="rose"
+                                frontIcon={<span className="text-4xl font-bold">1</span>}
+                                frontTitle="不是學系所列的所有項次都要具備"
+                                frontSubtitle="這是「參考清單」而非「檢查清單」。"
+                                backTitle="迷思破解"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700 leading-relaxed">大學校系在簡章列出的參採項目，是提供給考生的「準備方向」，並非要求必須「全部具備」。</p>
+                                        <div className="bg-rose-50 p-4 rounded-lg text-sm text-rose-800 leading-relaxed">
+                                            <b>策略：</b><br/>
+                                            請從中挑選出你做得最好、最完整、最能展現你特質的項目來上傳即可。例如若沒有競賽證明，可提供自主學習計畫代替，教授會進行綜合評量。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["綜合評量", "重質不重量"]}
+                            />
+                            <FlipCard 
+                                colorTheme="rose"
+                                frontIcon={<span className="text-4xl font-bold">2</span>}
+                                frontTitle="不是以量取勝"
+                                frontSubtitle="堆積數量不如展現深度，反思才是關鍵。"
+                                backTitle="迷思破解"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700 leading-relaxed">學習歷程檔案的審查重點在於「品質」與「關聯性」，而非「數量」的堆疊。</p>
+                                        <ul className="list-disc list-inside text-sm space-y-2 text-slate-700 mb-3">
+                                            <li><b>重質不重量</b>：一件深刻的探究作品，勝過十件沾醬油式的活動證明。</li>
+                                            <li><b>重視反思</b>：教授想看的是你在活動中學到了什麼，而不是你參加了多少活動。</li>
+                                        </ul>
+                                    </div>
+                                }
+                                backTags={["重質不重量", "深度反思"]}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <div className="flex items-center mb-8">
+                            <div className="bg-indigo-100 p-2 rounded-lg text-indigo-600 mr-3">
+                                <BarChart size={28} />
+                            </div>
+                            <h3 className="text-2xl md:text-3xl font-bold text-slate-800">數據解密：教授眼中的「含金量」</h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+                            {/* Left Column: Top Competencies */}
+                            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 h-full">
+                                <h4 className="text-lg font-bold text-slate-700 mb-6 flex items-center">
+                                    <span className="bg-amber-400 w-2 h-6 rounded-full mr-3"></span>
+                                    教授最重視的三大素養
+                                </h4>
+                                <div className="space-y-4">
+                                    {[
+                                        { name: "解決問題的能力", score: "74%", desc: "遇到困難如何應對？" },
+                                        { name: "學習態度", score: "65%", desc: "是否展現熱忱與主動？" },
+                                        { name: "邏輯推理", score: "46%", desc: "思考脈絡是否清晰？" }
+                                    ].map((item, i) => (
+                                        <div key={i} className="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                                            <div>
+                                                <div className="font-bold text-slate-800 text-lg mb-1">{item.name}</div>
+                                                <div className="text-sm text-slate-500">{item.desc}</div>
+                                            </div>
+                                            <div className="text-3xl font-black text-indigo-600">{item.score}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Right Column: The Insight */}
+                            <div className="flex flex-col gap-6">
+                                 <div className="bg-blue-50 rounded-2xl p-6 border border-blue-100 flex-1">
+                                    <h4 className="text-lg font-bold text-blue-800 mb-4 flex items-center">
+                                        <span className="bg-blue-400 w-2 h-6 rounded-full mr-3"></span>
+                                        關鍵發現：比起「知識」，更看重「反思」
+                                    </h4>
+                                    <p className="text-base text-slate-600 leading-relaxed mb-6">
+                                        調查顯示，教授在審查課程成果時，對於「學科知識」的重視程度（約 31%），遠低於「核心素養」與「脈絡動機」（皆超過 70%）。
+                                    </p>
+                                    <div className="flex items-center gap-4 bg-white p-5 rounded-xl border border-blue-200 shadow-sm">
+                                        <div className="flex-1 text-center border-r border-slate-100">
+                                            <div className="text-xs text-slate-400 uppercase font-bold mb-1">學科知識</div>
+                                            <div className="text-2xl font-bold text-slate-400">31%</div>
+                                        </div>
+                                        <div className="flex-1 text-center">
+                                            <div className="text-xs text-emerald-600 uppercase font-bold mb-1">素養與動機</div>
+                                            <div className="text-4xl font-black text-emerald-500">70%+</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-amber-50 rounded-2xl p-6 border border-amber-100">
+                                    <div className="flex items-start">
+                                        <div className="bg-white p-2 rounded-full border border-amber-200 text-amber-500 mr-4 shadow-sm flex-shrink-0">
+                                            <Lightbulb size={24} />
+                                        </div>
+                                        <div>
+                                            <h5 className="font-bold text-amber-800 mb-2 text-lg">給考生的建議</h5>
+                                            <p className="text-base text-amber-700 leading-relaxed">
+                                                不要只顧著展示你「背了多少公式」或「考了幾分」，試著多寫一點<b>「為什麼做這個？」、「過程中遇到什麼？」、「你如何解決？」</b>。
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Ch2: 檔案勾選
+        const Chapter2 = () => {
+            const [checks, setChecks] = useState({complete: false, unique: false, connect: false});
+            
+            return (
+                <div className="space-y-10 animate-fade-in">
+                    <div className="bg-amber-50 p-6 md:p-8 rounded-2xl border border-amber-100">
+                        <h3 className="text-xl font-bold text-amber-800 mb-4 flex items-center"><Briefcase className="mr-3" size={24}/> 準備工作：看懂遊戲規則</h3>
+                        <p className="text-base text-slate-700 mb-6 leading-relaxed">在勾選檔案前，請先閱讀「校系分則」與「審查資料準備指引」。留意以下關鍵字：</p>
+                        <div className="flex flex-col sm:flex-row gap-4 md:gap-6 text-sm md:text-base">
+                            <div className="bg-white px-5 py-4 rounded-xl shadow-sm border border-amber-200 text-amber-900 flex-1">
+                                📌 <b>必選 / 必繳</b>：<br/><span className="text-xs md:text-sm text-slate-500 mt-1 block">例如：指定物理科成果。一定要有，缺了會影響資格。</span>
+                            </div>
+                            <div className="bg-white px-5 py-4 rounded-xl shadow-sm border-amber-200 text-amber-900 flex-1">
+                                📌 <b>擇優 / 均可</b>：<br/><span className="text-xs md:text-sm text-slate-500 mt-1 block">有選擇空間。例如：B、C、D 任選三件。請挑你做得最好、最能展現特質的項目。</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-2xl font-bold text-indigo-600 mb-6 flex items-center"><Target className="mr-3" size={24}/> 勾選檔案的三大考量</h3>
+                        <p className="mb-8 text-slate-600 text-base md:text-lg">這是手冊第二章的核心精華。不知道該選哪一份作業嗎？請點擊卡片，查看詳細的篩選標準與補救策略：</p>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                            <FlipCard 
+                                colorTheme="emerald"
+                                frontIcon={<span className="text-5xl font-bold">1</span>}
+                                frontTitle="完整性"
+                                frontSubtitle="一份「能說故事」的檔案該具備什麼？"
+                                backTitle="完整性檢核清單"
+                                backContent={
+                                    <div className="text-left">
+                                        <p className="mb-3 text-sm text-emerald-700 font-bold">📌 課程學習成果五要素：</p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 text-slate-600">
+                                            <li>標題與姓名</li>
+                                            <li><b>摘要</b> (讓教授30秒看懂重點)</li>
+                                            <li>作品說明 (課程脈絡、製作動機)</li>
+                                            <li>正文 (執行過程、最終成果)</li>
+                                            <li><b>心得反思</b> (最重要！學到了什麼能力？)</li>
+                                        </ul>
+                                        <div className="bg-emerald-100 p-3 rounded-lg text-xs md:text-sm text-emerald-800 mt-4 leading-relaxed">
+                                            <b>💡 補救小撇步：</b><br/>
+                                            若檔案簡陋（如缺反思），請在<b>「學習歷程自述」</b>中補充說明脈絡與心得！
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["摘要", "反思", "脈絡說明"]}
+                            />
+                            <FlipCard 
+                                colorTheme="purple"
+                                frontIcon={<span className="text-5xl font-bold">2</span>}
+                                frontTitle="獨特性"
+                                frontSubtitle="如何展現個人特色，不變成罐頭檔案？"
+                                backTitle="展現獨特性的三個切角"
+                                backContent={
+                                    <div className="text-left">
+                                        <p className="text-sm md:text-base text-slate-600 mb-4">手冊建議從以下三個方向挖掘：</p>
+                                        <ul className="space-y-3 text-xs md:text-sm text-slate-600">
+                                            <li className="flex items-start">
+                                                <span className="mr-2 text-purple-600 font-bold">1.</span>
+                                                <span><b>在地關懷/興趣：</b><br/>如：喜歡臺語文，用「臺語推廣IG」申請歷史系。</span>
+                                            </li>
+                                            <li className="flex items-start">
+                                                <span className="mr-2 text-purple-600 font-bold">2.</span>
+                                                <span><b>獨特觀點：</b><br/>不只是交作業，而是提出你對資料的特別看法。</span>
+                                            </li>
+                                            <li className="flex items-start">
+                                                <span className="mr-2 text-purple-600 font-bold">3.</span>
+                                                <span><b>延伸應用：</b><br/>將所學應用到生活。如：化學知識檢驗清潔劑。</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                                backTags={["在地化", "興趣", "觀點"]}
+                            />
+                            <FlipCard 
+                                colorTheme="blue"
+                                frontIcon={<span className="text-5xl font-bold">3</span>}
+                                frontTitle="關聯性"
+                                frontSubtitle="我的作品跟申請科系無關怎麼辦？"
+                                backTitle="建立關聯性的秘訣"
+                                backContent={
+                                    <div className="text-left">
+                                        <p className="mb-3 text-sm font-bold text-blue-700">關鍵：對應「素養能力」而非「學科知識」</p>
+                                        <div className="space-y-3 text-xs md:text-sm">
+                                            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                                <b>情境 A：理科作品 ➡️ 申請文法商</b>
+                                                <p className="text-slate-500 mt-1">強調實驗中的<b>「數據分析」</b>或<b>「邏輯推演」</b>。</p>
+                                            </div>
+                                            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                                <b>情境 B：文科作品 ➡️ 申請理工醫</b>
+                                                <p className="text-slate-500 mt-1">例如國文報告申請環工系，強調<b>「資料蒐集」</b>能力。</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["素養能力", "跨領域", "軟實力"]}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-2xl font-bold text-amber-600 mb-6 flex items-center"><Lightbulb className="mr-3" size={24}/> 書中真實範例解析</h3>
+                        <p className="mb-8 text-slate-600 text-base md:text-lg">這些都是學長姐的真實申請案例。看看他們如何運用不同類型的檔案，成功說服教授。</p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                            <FlipCard 
+                                colorTheme="blue"
+                                frontIcon={<span className="text-5xl">📊</span>}
+                                frontTitle="跨領域：理轉文"
+                                frontSubtitle="申請管理學系，卻勾選「物理探究實作」？"
+                                backTitle="範例：物理 ➡️ 管理"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>申請管理學院，但手邊最有自信的是一份物理實驗報告。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：強調「通用素養」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>數據分析力：</b>在自述中強調如何利用 Excel 處理實驗數據，繪製圖表分析趨勢（這是商管重視的硬實力）。</li>
+                                            <li><b>領導與溝通：</b>描述在小組實驗中，如何協調組員意見分歧，解決進度落後的問題（這是管理重視的軟實力）。</li>
+                                        </ul>
+                                        <div className="bg-blue-50 p-3 rounded-lg text-xs md:text-sm text-blue-800">
+                                            <b>💡 教授點評：</b>即便專業不對口，但具備邏輯組織與團隊合作能力，依然會獲得肯定。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["邏輯推理", "溝通協調", "數據分析"]}
+                            />
+                            <FlipCard 
+                                colorTheme="purple"
+                                frontIcon={<span className="text-5xl">🗣️</span>}
+                                frontTitle="興趣結合：本土語"
+                                frontSubtitle="申請歷史系，作品是「臺語漢詩遊戲」？"
+                                backTitle="範例：臺語 ➡️ 歷史"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>申請歷史系，高二自主學習做了一個臺語推廣平台與遊戲。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：展現「文化關懷」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>文化熱忱：</b>雖然不是歷史小論文，但展現了對本土語言流失的關注，以及保存文化的企圖心。</li>
+                                            <li><b>跨域實作：</b>利用 Scratch 製作遊戲，證明自己能將人文關懷轉化為實際產出。</li>
+                                        </ul>
+                                        <div className="bg-purple-50 p-3 rounded-lg text-xs md:text-sm text-purple-800">
+                                            <b>💡 教授點評：</b>歷史不只是背年代，更重視對「人與文化」的關懷與行動力。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["獨特性", "文化熱忱", "行動力"]}
+                            />
+                            <FlipCard 
+                                colorTheme="emerald"
+                                frontIcon={<span className="text-5xl">🌲</span>}
+                                frontTitle="軟實力：社團經驗"
+                                frontSubtitle="參加儀隊和管樂團，跟「森林系」有關嗎？"
+                                backTitle="範例：社團 ➡️ 森林"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>花大量時間在儀隊操槍練習與擔任管樂團公關。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：連結「個人特質」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>堅毅特質：</b>描述面對掉槍挫折、在烈日下重複練習的過程。森林系常需野外實察，需要體力與毅力。</li>
+                                            <li><b>問題解決：</b>描述擔任公關時，如何撰寫企劃書向企業募款，解決經費不足的危機。</li>
+                                        </ul>
+                                        <div className="bg-emerald-50 p-3 rounded-lg text-xs md:text-sm text-emerald-800">
+                                            <b>💡 教授點評：</b>非學科活動能看出性格。森林系需要能吃苦、有執行力的人才。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["抗壓性", "領導力", "解決問題"]}
+                            />
+                             <FlipCard 
+                                colorTheme="amber"
+                                frontIcon={<span className="text-5xl">📸</span>}
+                                frontTitle="生活應用：IG濾鏡"
+                                frontSubtitle="做 IG 濾鏡和攝影，能申請「生科系」嗎？"
+                                backTitle="範例：攝影 ➡️ 生科"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>喜歡攝影和製作 IG 特效濾鏡。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：強調「觀察與實驗」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>觀察力：</b>強調攝影訓練了對光影、生物行為的細微觀察力（生物學的基礎）。</li>
+                                            <li><b>試錯精神：</b>製作濾鏡時，參數調整經歷了無數次失敗與修正，這就是科學實驗的「Try and Error」。</li>
+                                        </ul>
+                                        <div className="bg-amber-50 p-3 rounded-lg text-xs md:text-sm text-amber-800">
+                                            <b>💡 教授點評：</b>科學精神不只在實驗室。能從生活中發現問題並動手調整，是很好的潛力。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["觀察力", "實驗精神", "跨域整合"]}
+                            />
+                             <FlipCard 
+                                colorTheme="rose"
+                                frontIcon={<span className="text-5xl">🌏</span>}
+                                frontTitle="文轉理：語文報告"
+                                frontSubtitle="用國文課的報告申請「地理環境資源學系」？"
+                                backTitle="範例：語文 ➡️ 地理"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>申請地理系，但選的是語文課程的報告「環境與純素飲食」。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：鎖定「議題關注」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>議題連結：</b>雖然是語文課，但探討的是「環境永續」議題，直接命中地理系的關懷核心。</li>
+                                            <li><b>表達能力：</b>強調透過報告訓練了資料蒐集與觀點陳述的能力。</li>
+                                        </ul>
+                                        <div className="bg-rose-50 p-3 rounded-lg text-xs md:text-sm text-rose-800">
+                                            <b>💡 關鍵啟示：</b>不要被課程名稱限制！重點是「內容主題」是否與申請科系有關。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["議題連結", "環境關懷", "表達力"]}
+                            />
+                             <FlipCard 
+                                colorTheme="blue"
+                                frontIcon={<span className="text-5xl">⚖️</span>}
+                                frontTitle="社會參與：議題實踐"
+                                frontSubtitle="參加兒少代表與辯論比賽，如何申請「法律系」？"
+                                backTitle="範例：議題 ➡️ 法律"
+                                backContent={
+                                    <div>
+                                        <p className="mb-3 text-sm md:text-base text-slate-700"><b>學生背景：</b>擔任兒少代表，參與政策討論，並參加英語辯論。</p>
+                                        <p className="mb-2 text-sm md:text-base text-slate-700"><b>策略：展現「思辨與關懷」</b></p>
+                                        <ul className="list-disc list-inside text-xs md:text-sm space-y-2 mb-3 text-slate-600">
+                                            <li><b>社會關懷：</b>透過兒少代表經驗，看見制度面的不足，引發想學法律來改變社會的動機。</li>
+                                            <li><b>邏輯思辨：</b>辯論比賽訓練了多角度思考與邏輯攻防，這是法律人必備的核心素養。</li>
+                                        </ul>
+                                        <div className="bg-blue-50 p-3 rounded-lg text-xs md:text-sm text-blue-800">
+                                            <b>💡 教授點評：</b>法律系重視的不只是背條文，而是對社會現象的觀察與邏輯思考能力。
+                                        </div>
+                                    </div>
+                                }
+                                backTags={["社會關懷", "邏輯思辨", "公共參與"]}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-slate-100 p-6 md:p-8 rounded-2xl border border-slate-200">
+                        <h3 className="text-xl md:text-2xl font-bold text-slate-700 mb-6 flex items-center"><Target className="mr-3" size={24}/> 勾選檔案自我檢核表</h3>
+                        <div className="space-y-4">
+                            <button onClick={() => setChecks({...checks, complete: !checks.complete})} className={`w-full p-5 rounded-xl border-2 transition-all text-left flex items-center ${checks.complete ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-white bg-white hover:border-emerald-300'}`}><span className="mr-4">{checks.complete ? <CheckSquare size={28}/> : <Square size={28} className="text-slate-300"/>}</span><div className="flex-1"><span className="font-bold text-base md:text-lg">1. 完整性</span><span className="text-sm block opacity-80 mt-1">是否有摘要、動機、過程、成果和反思？</span></div></button>
+                            <button onClick={() => setChecks({...checks, unique: !checks.unique})} className={`w-full p-5 rounded-xl border-2 transition-all text-left flex items-center ${checks.unique ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-white bg-white hover:border-emerald-300'}`}><span className="mr-4">{checks.unique ? <CheckSquare size={28}/> : <Square size={28} className="text-slate-300"/>}</span><div className="flex-1"><span className="font-bold text-base md:text-lg">2. 獨特性</span><span className="text-sm block opacity-80 mt-1">是否展現個人特色、興趣或在地關懷？</span></div></button>
+                            <button onClick={() => setChecks({...checks, connect: !checks.connect})} className={`w-full p-5 rounded-xl border-2 transition-all text-left flex items-center ${checks.connect ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-white bg-white hover:border-emerald-300'}`}><span className="mr-4">{checks.connect ? <CheckSquare size={28}/> : <Square size={28} className="text-slate-300"/>}</span><div className="flex-1"><span className="font-bold text-base md:text-lg">3. 關聯性</span><span className="text-sm block opacity-80 mt-1">展現的「素養能力」是否是該科系重視的？</span></div></button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Ch3: 自述撰寫
+        const Chapter3 = () => {
+            const [materialType, setMaterialType] = useState(1);
+            const [structureTab, setStructureTab] = useState('story');
+            const [showAnalysis, setShowAnalysis] = useState(false);
+            const [activeTip, setActiveTip] = useState(null);
+            const [activeTab, setActiveTab] = useState('club');
+            const [opqTab, setOpqTab] = useState('O'); 
+
+             // Data for OPQ
+            const opqData = {
+                'O': {
+                    title: "高中學習歷程反思",
+                    subtitle: "Reflection",
+                    icon: <BookOpen size={24}/>,
+                    color: "text-purple-600",
+                    bg: "bg-purple-100",
+                    border: "border-purple-200",
+                    question: "在這三年中，你學到了什麼？",
+                    focus: [
+                        "為什麼勾選這些檔案？它們代表了你的什麼特質？",
+                        "遇到困難時如何解決？(這是重點！)",
+                        "不只寫「學到很多」，要寫出具體的「能力成長」。"
+                    ],
+                    tip: "★ 這是教授最看重的部分！請佔最大篇幅。"
+                },
+                'P': {
+                    title: "就讀動機",
+                    subtitle: "Motivation",
+                    icon: <Target size={24}/>,
+                    color: "text-blue-600",
+                    bg: "bg-blue-100",
+                    border: "border-blue-200",
+                    question: "為什麼是這個系？為什麼是你？",
+                    focus: [
+                        "啟蒙契機：是什麼事件引發了你的興趣？",
+                        "連結科系：你有什麼特質/能力適合這個科系？",
+                        "客製化：提到該系特有的課程或資源，證明你有做功課。"
+                    ],
+                    tip: "💡 避免「從小就喜歡...」這種空泛開頭，請用具體高中經歷佐證。"
+                },
+                'Q': {
+                    title: "未來學習計畫與生涯規劃",
+                    subtitle: "Future Plan",
+                    icon: <Compass size={24}/>,
+                    color: "text-emerald-600",
+                    bg: "bg-emerald-100",
+                    border: "border-emerald-200",
+                    question: "進入大學後，你想成為什麼樣的人？",
+                    focus: [
+                        "近程 (入學前)：如何補強基礎？",
+                        "中程 (大學)：想修什麼模組？參加什麼社團？",
+                        "遠程 (畢業後)：職涯目標或深造規劃。"
+                    ],
+                    tip: "💡 建議使用「OKR」或「甘特圖」呈現，讓計畫具體可行。"
+                }
+            };
+
+            const comparisonData = {
+                club: {
+                    title: "社團活動：管樂團公關",
+                    ng: {
+                        text: "我參加了管樂團，擔任公關。我們辦了一場成發，過程很累但很充實。我學到了團隊合作的重要性，也交到很多好朋友。",
+                        tags: ["流水帳", "缺乏細節", "空泛結論"],
+                        analysis: "只描述了「職位」和「心情」，沒有具體說明「做了什麼事」以及「遇到什麼困難」。"
+                    },
+                    good: {
+                        text: "擔任管樂團公關期間，主要負責籌措成發經費。起初向商家募款頻頻被拒，後來我調整策略，分析商家客群並提出互惠方案（如憑節目單打折），最終成功募得七萬元。這讓我學會如何換位思考與協商。",
+                        tags: ["具體行動", "量化成果", "連結素養"],
+                        analysis: "具體描述了「募款」這個任務，以及「被拒絕 -> 調整策略 -> 成功」的過程，展現了解決問題的能力。"
+                    }
+                },
+                course: {
+                    title: "課程成果：物理探究實作",
+                    ng: {
+                        text: "在物理課的拋體運動實驗中，我們這組做得很好。雖然一開始數據怪怪的，但後來我們重新做一次就成功了。這堂課很有趣，我也拿到90分。",
+                        tags: ["主觀感受", "缺乏過程", "強調分數"],
+                        analysis: "沒有說明「為什麼」數據怪怪的，也沒有說明「如何」修正，只強調最後的分數，看不出探究精神。"
+                    },
+                    good: {
+                        text: "進行拋體運動實驗時，發現落點分布不均。初步推測是空氣阻力，但經檢視後發現是彈簧疲乏導致初速不一。我提議記錄每次壓縮量並建立校正表，有效降低誤差。這讓我體認到變因控制需考量器材的物理特性。",
+                        tags: ["發現問題", "邏輯推理", "科學實證"],
+                        analysis: "清楚呈現了「發現問題 -> 提出假設 -> 驗證解決」的科學探究過程，展現了邏輯思考能力。"
+                    }
+                }
+            };
+
+            const materialTypes = {
+                1: { title: "類型一：重要且高度相關", desc: "這是最理想的素材！既有個人深度，又直接對應科系專業。", example: "【範例：化學系申請】\n除了校內化學課，還主動修習台大開放式課程「有機化學」，並進行「綠色化學」專題研究。這證明了不只是喜歡，更有實際的研究能力與行動力。", color: "bg-emerald-50 border-emerald-500 text-emerald-800" },
+                2: { title: "類型二：深刻但關聯低", desc: "雖然與科系無直接學科關聯，但對你影響深遠，能展現通用素養。", example: "【範例：森林系申請】\n寫了參加儀隊的經歷。重點放在「堅毅」、「體能鍛鍊」與「團隊合作」，這些特質對於需要野外實察的森林系來說非常加分。", color: "bg-blue-50 border-blue-500 text-blue-800" },
+                3: { title: "類型三：高度相關但缺反思", desc: "檔案本身很棒，但當時沒寫心得。這時候自述非常重要！", example: "【範例：生物系申請】\n放了生物實驗照片，但只有過程記錄。👉 補強策略：在自述中詳細補充當時遇到的實驗誤差、如何修正假設，以及這堂課如何啟發你對生物的興趣。", color: "bg-amber-50 border-amber-500 text-amber-800" },
+                4: { title: "類型四：關聯低且無反思", desc: "既跟科系無關，又寫不出深刻影響。會佔用篇幅卻無法加分。", example: "【NG 範例】\n申請企管系，卻放了「與朋友去爬山」的照片，只寫「風景很美、朋友很好」。除非能連結到團隊領導或環境關懷，否則建議不要放。", color: "bg-slate-100 border-slate-400 text-slate-600" }
+            };
+
+            const structures = {
+                story: {
+                    title: "故事串連法",
+                    icon: <BookOpen size={20}/>,
+                    content: (
+                        <div>
+                            <p className="mb-4 text-sm text-slate-700 leading-relaxed"><b>適合對象：</b>經歷豐富，且各項活動有內在邏輯關聯（起承轉合）的同學。<br/><b>寫作重點：</b>善用<b>「小標題」</b>串起不同階段的學習，營造吸引人的敘事流。</p>
+                            <div className="bg-white p-5 rounded-xl border border-purple-200 shadow-sm text-sm md:text-base">
+                                <b className="text-purple-600 block mb-3 text-lg">📘 範例：社會學系申請生</b>
+                                <p className="text-sm text-slate-500 mb-3">這位同學用「對社會議題的熱情」作為主軸，串連了三年不同的活動：</p>
+                                <ul className="space-y-4 relative border-l-2 border-purple-100 pl-5 ml-2">
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-purple-400 rounded-full border-2 border-white"></div><b className="text-purple-900">1. 萌芽期：接觸議題</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">高一接觸反送中議題與國際特赦組織人權營，發現自己對「社會運作」的好奇。</span></li>
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-purple-400 rounded-full border-2 border-white"></div><b className="text-purple-900">2. 奠基期：深入研究</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">高二參加人社營，進行移工議題、查理週刊事件、眷村文化等專題研究，學習訪談與文獻分析方法。</span></li>
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-purple-400 rounded-full border-2 border-white"></div><b className="text-purple-900">3. 實踐期：實際行動</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">高三擔任兒少代表與學生會幹部，實際提案改善校園制度，將理念化為行動。</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    )
+                },
+                timeline: {
+                    title: "時間軸法",
+                    icon: <Clock size={20}/>,
+                    content: (
+                        <div>
+                            <p className="mb-4 text-sm text-slate-700 leading-relaxed"><b>適合對象：</b>目標明確，三年都在為該科系做準備，或是從迷惘到定向的同學。<br/><b>寫作重點：</b>強調<b>「循序漸進」</b>的成長，以及在每個階段的具體收穫。</p>
+                            <div className="bg-white p-5 rounded-xl border border-blue-200 shadow-sm text-sm md:text-base">
+                                <b className="text-blue-600 block mb-3 text-lg">📘 範例：歷史學系申請生</b>
+                                <p className="text-sm text-slate-500 mb-3">這位同學展示了如何從「興趣探索」走向「專業定向」：</p>
+                                <ul className="space-y-4 relative border-l-2 border-blue-100 pl-5 ml-2">
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div><b className="text-blue-900">高一：廣泛探索</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">選修「城市探索」課程，觀察紅綠燈、水溝蓋設計，啟發對社會文化的好奇心。</span></li>
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div><b className="text-blue-900">高二：深入探究</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">修習「台灣傳統建築」，實地考察廟宇古蹟，對文化資產產生濃厚興趣。</span></li>
+                                    <li className="relative"><div className="absolute -left-[27px] top-1 w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div><b className="text-blue-900">高三：自主精進</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">閱讀大量歷史書籍，並在英文選修課研究伊莉莎白二世，結合外語與歷史興趣。</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    )
+                },
+                competency: {
+                    title: "能力導向法",
+                    icon: <List size={20}/>,
+                    content: (
+                        <div>
+                            <p className="mb-4 text-sm text-slate-700 leading-relaxed"><b>適合對象：</b>活動多元、跨領域，想強調特定幾項優勢能力（Key Competencies）的同學。<br/><b>寫作重點：</b>歸納出 3-4 個核心能力，每個能力下舉出 1-2 個具體實例佐證。</p>
+                            <div className="bg-white p-5 rounded-xl border border-emerald-200 shadow-sm text-sm md:text-base">
+                                <b className="text-emerald-600 block mb-3 text-lg">📘 範例：政治學系申請生</b>
+                                <p className="text-sm text-slate-500 mb-3">這位同學不分年級，而是將經驗歸納為不同特質：</p>
+                                <div className="grid grid-cols-1 gap-4">
+                                    <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100"><b className="text-emerald-800 text-base">1. 積極探索特質</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">主動申請青年大使計畫，突破舒適圈，拓展國際視野。</span></div>
+                                    <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100"><b className="text-emerald-800 text-base">2. 跨科整合能力</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">參加博物館微型展徵稿（年夜飯改造行動），學習如何策展並與機構交涉。</span></div>
+                                    <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100"><b className="text-emerald-800 text-base">3. 議題分析能力</b><br/><span className="text-slate-600 text-sm leading-relaxed block mt-1">參加論壇討論「貧窮輪迴」，負責文獻整理與英文企劃書撰寫。</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                }
+            };
+
+            const getButtonStyles = (key, val) => {
+                const isActive = strategy === key;
+                const color = val.color;
+                const isActiveMat = materialType === parseInt(key);
+                
+                const colorMap = {
+                    amber: { active: 'bg-amber-50 border-amber-500 text-amber-900', inactive: 'hover:border-amber-300 hover:bg-amber-50' },
+                    blue: { active: 'bg-blue-50 border-blue-500 text-blue-900', inactive: 'hover:border-blue-300 hover:bg-blue-50' },
+                    emerald: { active: 'bg-emerald-50 border-emerald-500 text-emerald-900', inactive: 'hover:border-emerald-300 hover:bg-emerald-50' },
+                    purple: { active: 'bg-purple-50 border-purple-500 text-purple-900', inactive: 'hover:border-purple-300 hover:bg-purple-50' },
+                };
+
+                const theme = colorMap[key] || colorMap[1];
+
+                if (isActiveMat) {
+                    return `${theme.active} shadow-md border-l-4`;
+                }
+                return `bg-white border border-slate-200 text-slate-500 ${theme.inactive}`;
+            };
+
+            return (
+                <div className="space-y-10 md:space-y-14 animate-fade-in">
+                    {/* Intro Section - O P Q (Replaced with Interactive Dashboard) */}
+                     <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+                            <div className="flex items-center">
+                                <div className="p-3 bg-indigo-100 text-indigo-600 rounded-xl mr-4"><PenTool size={28}/></div>
+                                <div>
+                                    <h3 className="text-2xl font-bold text-slate-800">學習歷程自述三大架構</h3>
+                                    <p className="text-sm text-slate-500 mt-1">點擊下方字母，深入了解撰寫核心</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="flex gap-4 mb-6 overflow-x-auto pb-2 hide-scrollbar">
+                            {Object.entries(opqData).map(([key, data]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setOpqTab(key)}
+                                    className={`flex-1 min-w-[100px] p-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center relative overflow-hidden ${
+                                        opqTab === key 
+                                        ? `${data.border} ${data.bg.replace('100', '50')} shadow-sm scale-105` 
+                                        : 'border-slate-100 bg-white hover:bg-slate-50 text-slate-400'
+                                    }`}
+                                >
+                                    <span className={`text-4xl font-black mb-1 ${opqTab === key ? data.color : 'text-slate-300'}`}>{key}</span>
+                                    <span className={`text-sm font-bold ${opqTab === key ? 'text-slate-800' : 'text-slate-400'}`}>{data.title}</span>
+                                    {opqTab === key && <div className={`absolute bottom-0 left-0 w-full h-1 ${data.bg.replace('100', '500')}`}></div>}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Content Display */}
+                        <div className="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 animate-fade-in key={opqTab}">
+                            <div className="flex flex-col md:flex-row gap-8">
+                                {/* Left: Concept */}
+                                <div className="md:w-1/3 flex flex-col items-center text-center md:items-start md:text-left border-b md:border-b-0 md:border-r border-slate-200 pb-6 md:pb-0 md:pr-8">
+                                    <div className={`p-4 rounded-full ${opqData[opqTab].bg} ${opqData[opqTab].color} mb-4`}>
+                                        {opqData[opqTab].icon}
+                                    </div>
+                                    <h4 className="text-xl font-bold text-slate-800 mb-2">{opqData[opqTab].title}</h4>
+                                    <p className="text-sm text-slate-600 font-medium italic">"{opqData[opqTab].question}"</p>
+                                </div>
+                                
+                                {/* Right: Strategy */}
+                                <div className="md:w-2/3">
+                                    <h5 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">撰寫重點</h5>
+                                    <ul className="space-y-3 mb-6">
+                                        {opqData[opqTab].focus.map((item, i) => (
+                                            <li key={i} className="flex items-start text-sm text-slate-700 leading-relaxed">
+                                                <Check size={18} className={`mr-3 mt-1 flex-shrink-0 ${opqData[opqTab].color}`}/>
+                                                {item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <div className={`text-sm font-bold px-4 py-3 rounded-lg ${opqData[opqTab].bg} ${opqData[opqTab].color} border ${opqData[opqTab].border}`}>
+                                        {opqData[opqTab].tip}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Part 2: Material Strategy */}
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-6">素材挑選策略矩陣</h3>
+                        <p className="text-sm text-slate-600 mb-6">手冊將學生的經歷分為四種類型。請點擊按鈕，查看對應的撰寫策略：</p>
+                        
+                        <div className="flex gap-3 mb-6 overflow-x-auto pb-3 hide-scrollbar">
+                            {[1, 2, 3, 4].map(t => (
+                                <button 
+                                    key={t}
+                                    onClick={() => setMaterialType(t)}
+                                    className={`flex-shrink-0 px-6 py-3 rounded-full text-base font-bold whitespace-nowrap transition-all ${materialType === t ? 'bg-slate-800 text-white shadow-lg scale-105' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                >
+                                    類型 {t}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className={`p-6 md:p-8 rounded-2xl border-l-4 transition-all duration-300 ${materialTypes[materialType].color}`}>
+                            <h4 className="font-bold text-xl md:text-2xl mb-3">{materialTypes[materialType].title}</h4>
+                            <p className="text-sm md:text-base leading-relaxed mb-6 text-slate-700">{materialTypes[materialType].desc}</p>
+                            <div className="bg-white/70 p-5 rounded-xl text-sm whitespace-pre-wrap font-medium text-slate-600 leading-relaxed border border-slate-100 shadow-sm">
+                                {materialTypes[materialType].example}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Part 3: Writing Structures */}
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-xl md:text-2xl font-bold text-indigo-600 mb-6">寫作架構三選一</h3>
+                        <p className="text-sm text-slate-600 mb-8">不知道怎麼下筆？挑選一個最適合你經歷的架構：</p>
+
+                        <div className="flex flex-col md:flex-row gap-8">
+                            {/* Tabs List */}
+                            <div className="flex flex-row md:flex-col gap-3 overflow-x-auto md:w-1/3 hide-scrollbar pb-3 md:pb-0">
+                                {Object.entries(structures).map(([key, data]) => (
+                                    <button
+                                        key={key}
+                                        onClick={() => setStructureTab(key)}
+                                        className={`flex-shrink-0 p-5 rounded-xl text-left text-base font-bold flex items-center transition-all whitespace-nowrap md:whitespace-normal ${structureTab === key ? 'bg-indigo-50 text-indigo-800 border-2 border-indigo-200 shadow-sm' : 'bg-white border border-slate-200 hover:bg-slate-50 text-slate-500'}`}
+                                    >
+                                        <span className="mr-4 p-2 bg-white rounded-full shadow-sm hidden md:block">{data.icon}</span>
+                                        {data.title}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Tab Content */}
+                            <div className="flex-1 bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 min-h-[400px]">
+                                <h4 className="font-bold text-slate-800 mb-4 flex items-center text-xl md:text-2xl border-b pb-4 border-slate-200">
+                                    {structures[structureTab].title}
+                                </h4>
+                                <div className="animate-fade-in">
+                                    {structures[structureTab].content}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Part 4: Interactive Review Classroom */}
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                            <h3 className="text-xl md:text-2xl font-bold text-slate-800 flex items-center">
+                                <Target className="mr-3 text-emerald-500" size={28}/> 
+                                互動改寫教室
+                            </h3>
+                            {/* Tabs */}
+                            <div className="flex bg-slate-100 p-1.5 rounded-xl self-start md:self-auto">
+                                <button 
+                                    onClick={() => { setActiveTab('club'); setShowAnalysis(false); }}
+                                    className={`px-5 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'club' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    社團篇
+                                </button>
+                                <button 
+                                    onClick={() => { setActiveTab('course'); setShowAnalysis(false); }}
+                                    className={`px-5 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'course' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    課程篇
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <p className="text-sm text-slate-600 mb-8 leading-relaxed">
+                            好的自述需要具體的「行動」與「反思」。試著點擊下方的按鈕，看看如何將流水帳變身為亮點！
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+                            {/* NG Card */}
+                            <div className="bg-white border-l-8 border-rose-300 shadow-sm p-6 rounded-r-2xl h-full flex flex-col relative group">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <span className="bg-rose-100 text-rose-800 text-sm font-bold px-3 py-1.5 rounded-lg">修改前 (NG)</span>
+                                </div>
+                                <div className="text-slate-600 text-sm md:text-base italic leading-relaxed bg-slate-50 p-5 rounded-xl mb-5 flex-grow relative">
+                                    {comparisonData[activeTab].ng.text}
+                                    {/* Overlay for analysis hint */}
+                                    {showAnalysis && (
+                                        <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-xl flex flex-col justify-center items-center text-center p-6 animate-fade-in z-10 border border-rose-100">
+                                            <div className="text-rose-600 font-bold mb-3 flex items-center text-lg">
+                                                <XCircle size={24} className="mr-2"/> 教授點評
+                                            </div>
+                                            <p className="text-xs md:text-sm text-slate-700 leading-relaxed font-medium text-left w-full">{comparisonData[activeTab].ng.analysis}</p>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex gap-2 flex-wrap mb-5">
+                                    {comparisonData[activeTab].ng.tags.map(tag => (
+                                        <span key={tag} className="text-xs bg-slate-100 text-slate-500 px-3 py-1.5 rounded-full font-medium">#{tag}</span>
+                                    ))}
+                                </div>
+                                {!showAnalysis ? (
+                                    <button 
+                                        onClick={() => setShowAnalysis(true)}
+                                        className="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold rounded-xl transition flex items-center justify-center mt-auto group-hover:shadow-md"
+                                    >
+                                        <Search size={18} className="mr-2"/> 查看問題在哪
+                                    </button>
+                                ) : (
+                                    <button 
+                                        disabled
+                                        className="w-full py-3 bg-slate-100 text-slate-400 text-sm font-bold rounded-xl cursor-default mt-auto"
+                                    >
+                                        已顯示分析
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* GOOD Card */}
+                            <div className={`bg-white border-l-8 border-emerald-500 shadow-lg p-6 rounded-r-2xl h-full flex flex-col transition-all duration-500 ${showAnalysis ? 'opacity-100 translate-y-0' : 'opacity-40 blur-[1px] translate-y-4 pointer-events-none'}`}>
+                                <div className="flex items-center gap-3 mb-4">
+                                    <span className="bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1.5 rounded-lg">修改後 (GOOD)</span>
+                                </div>
+                                <div className="text-slate-700 text-sm leading-relaxed bg-emerald-50/50 p-5 rounded-xl mb-5 flex-grow relative border border-emerald-100">
+                                    {showAnalysis ? (
+                                        <span className="animate-fade-in">{comparisonData[activeTab].good.text}</span>
+                                    ) : (
+                                        <div className="flex items-center justify-center h-full text-slate-400 text-sm font-bold">
+                                            (請先查看左側問題分析)
+                                        </div>
+                                    )}
+                                    
+                                    {/* Success Badge */}
+                                    {showAnalysis && (
+                                        <div className="absolute -top-4 -right-4 bg-white p-2 rounded-full shadow-md border border-emerald-100 text-emerald-500 animate-bounce">
+                                            <ThumbsUp size={28} />
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex gap-2 flex-wrap mb-5">
+                                    {comparisonData[activeTab].good.tags.map(tag => (
+                                        <span key={tag} className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full font-medium">#{tag}</span>
+                                    ))}
+                                </div>
+                                <div className="bg-white border border-slate-200 p-4 rounded-xl text-xs md:text-sm text-slate-600 mt-auto leading-relaxed shadow-sm">
+                                    <b className="text-emerald-700 block mb-1 text-base">✨ 亮點解析：</b>
+                                    {comparisonData[activeTab].good.analysis}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* New "Bonus Tips" Section - 2x2 Grid Layout */}
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 className="text-xl md:text-2xl font-bold text-amber-600 mb-8 flex items-center">
+                            <Lightbulb className="mr-3" size={28}/> 
+                            讓自述更出色的 4 個關鍵細節
+                        </h3>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Tip 1: Visuals */}
+                            <div className="flex flex-col sm:flex-row p-5 rounded-xl bg-slate-50 border border-slate-200 hover:shadow-md transition-shadow">
+                                <div className="mr-4 mb-4 sm:mb-0 text-blue-500 bg-white p-3 rounded-full h-14 w-14 flex-shrink-0 flex items-center justify-center shadow-sm border border-blue-100">
+                                    <BarChart size={28}/>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-slate-800 text-lg mb-2">善用圖表輔助</h4>
+                                    <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                                        文字難以呈現的數據或複雜流程，用圖表代替效果更好。
+                                        <span className="block mt-2 text-xs md:text-sm text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-200">
+                                            💡 範例：成績趨勢折線圖、專題心智圖、活動分工圓餅圖
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Tip 2: Formatting */}
+                            <div className="flex flex-col sm:flex-row p-5 rounded-xl bg-slate-50 border border-slate-200 hover:shadow-md transition-shadow">
+                                <div className="mr-4 mb-4 sm:mb-0 text-purple-500 bg-white p-3 rounded-full h-14 w-14 flex-shrink-0 flex items-center justify-center shadow-sm border border-purple-100">
+                                    <Layout size={28}/>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-slate-800 text-lg mb-2">層次分明的排版</h4>
+                                    <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                                        沒人喜歡看密密麻麻的文字牆。請善用<b>「小標題」</b>區隔段落，並適度留白，讓教授閱讀不費力。
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Tip 3: Highlights */}
+                            <div className="flex flex-col sm:flex-row p-5 rounded-xl bg-slate-50 border border-slate-200 hover:shadow-md transition-shadow">
+                                <div className="mr-4 mb-4 sm:mb-0 text-rose-500 bg-white p-3 rounded-full h-14 w-14 flex-shrink-0 flex items-center justify-center shadow-sm border border-rose-100">
+                                    <PenTool size={28}/>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-slate-800 text-lg mb-2">關鍵字標示</h4>
+                                    <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                                        針對核心能力（如：<b>邏輯思辨</b>、<b>Python</b>）使用粗體或底線。
+                                        <span className="block mt-2 text-xs md:text-sm text-rose-600 font-bold bg-rose-50 px-3 py-2 rounded-lg border border-rose-100">
+                                            ⚠️ 注意：整篇都是重點 = 沒有重點
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Tip 4: Quantification */}
+                            <div className="flex flex-col sm:flex-row p-5 rounded-xl bg-slate-50 border border-slate-200 hover:shadow-md transition-shadow">
+                                <div className="mr-4 mb-4 sm:mb-0 text-emerald-500 bg-white p-3 rounded-full h-14 w-14 flex-shrink-0 flex items-center justify-center shadow-sm border border-emerald-100">
+                                    <Target size={28}/>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-slate-800 text-lg mb-2">具體量化成果</h4>
+                                    <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                                        避免抽象形容詞（如：學到很多）。盡量用「數字」說話：
+                                        <span className="block mt-2 text-xs md:text-sm text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-200">
+                                            💡 範例：社團人數成長 20%、募款 5 萬元、觸及率達 1000 人
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Ch4: 多元綜整
+        const Chapter4 = () => {
+            const [strategy, setStrategy] = useState('qa');
+
+            const strategies = {
+                qa: {
+                    title: "策略一：回答指定問題",
+                    subtitle: "適用於：準備指引有明確提問的科系",
+                    color: "amber",
+                    content: (
+                        <div>
+                            <div className="bg-amber-50 p-4 rounded-xl border border-amber-200 mb-4">
+                                <b className="text-amber-800 block mb-2">📘 範例：化工系申請生</b>
+                                <p className="text-sm text-slate-700 mb-2">
+                                    <span className="bg-white px-2 py-1 rounded border border-amber-100 text-xs font-bold mr-2">題目</span>
+                                    請分享一個您曾正面影響他人、解決衝突或對團體有貢獻的經驗。
+                                </p>
+                                <div className="bg-white p-3 rounded-lg text-sm text-slate-600 space-y-2">
+                                    <p><b>他的寫法：</b>描述創辦心理研究社的過程。</p>
+                                    <ul className="list-disc list-inside text-xs space-y-1 pl-2">
+                                        <li><b>挑戰：</b>過去學姐創社失敗，自己也不被看好（鋪陳困難）。</li>
+                                        <li><b>行動：</b>重新參考企劃書，補強細節，並成功通過（展現堅毅）。</li>
+                                        <li><b>衝突：</b>幹部溝通失誤導致活動取消（誠實面對失敗）。</li>
+                                        <li><b>解決：</b>建立進度追蹤機制，改善團隊氛圍（展現領導力）。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p className="text-xs text-slate-500">👉 重點不是「成功創社」，而是「面對衝突時的處理方式」。</p>
+                        </div>
+                    )
+                },
+                visual: {
+                    title: "策略二：製作檔案簡表",
+                    subtitle: "適用於：經歷豐富、想讓教授一目瞭然",
+                    color: "blue",
+                    content: (
+                        <div>
+                            <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 mb-4">
+                                <b className="text-blue-800 block mb-2">📘 範例：歷史系申請生</b>
+                                <p className="text-sm text-slate-700 mb-3">這位同學將高中三年的多元表現整理成一張<b>「四象限圖」</b>，將活動歸類為：</p>
+                                <div className="grid grid-cols-2 gap-2 text-center text-xs">
+                                    <div className="bg-white p-2 rounded shadow-sm">學業表現<br/><span className="text-slate-400">排名、成績</span></div>
+                                    <div className="bg-white p-2 rounded shadow-sm">語文檢定<br/><span className="text-slate-400">英日語證照</span></div>
+                                    <div className="bg-white p-2 rounded shadow-sm">團體競賽<br/><span className="text-slate-400">合唱團獲獎</span></div>
+                                    <div className="bg-white p-2 rounded shadow-sm">特殊表現<br/><span className="text-slate-400">國際交流代表</span></div>
+                                </div>
+                            </div>
+                            <p className="text-xs text-slate-500">👉 教授只有幾分鐘看資料，一張圖表勝過千言萬語。</p>
+                        </div>
+                    )
+                },
+                system: {
+                    title: "策略三：系統性呈現",
+                    subtitle: "適用於：活動跨度大、需要歸納重點",
+                    color: "emerald",
+                    content: (
+                        <div>
+                            <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 mb-4">
+                                <b className="text-emerald-800 block mb-2">📘 範例：法律系申請生</b>
+                                <p className="text-sm text-slate-700 mb-2">不按時間流水帳，而是將經歷分為<b>四大面向</b>：</p>
+                                <ul className="space-y-2 text-sm text-slate-600">
+                                    <li className="flex items-center"><span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span><b>英語辯論：</b>連結邏輯思辨、換位思考。</li>
+                                    <li className="flex items-center"><span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span><b>自主學習：</b>創立減塑聯盟，展現號召力。</li>
+                                    <li className="flex items-center"><span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span><b>社會關懷：</b>人社班經驗，關注弱勢權益。</li>
+                                    <li className="flex items-center"><span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span><b>專題研究：</b>探討校園綠化法規，連結法學興趣。</li>
+                                </ul>
+                            </div>
+                            <p className="text-xs text-slate-500">👉 用「小標題」將零散的活動串成有意義的系統。</p>
+                        </div>
+                    )
+                },
+                concise: {
+                    title: "策略四：言簡意賅",
+                    subtitle: "適用於：字數受限，強調核心特質",
+                    color: "purple",
+                    content: (
+                        <div>
+                            <div className="bg-purple-50 p-4 rounded-xl border border-purple-200 mb-4">
+                                <b className="text-purple-800 block mb-2">📘 範例：環工相關科系</b>
+                                <p className="text-sm text-slate-700 mb-2">用三個關鍵詞總結所有經歷：</p>
+                                <div className="space-y-2">
+                                    <div className="bg-white p-2 rounded border-l-4 border-purple-400">
+                                        <b className="text-xs text-purple-700 block">1. 與人為善 (溝通)</b>
+                                        <span className="text-xs text-slate-500">社團幹部 + 服務學習經驗</span>
+                                    </div>
+                                    <div className="bg-white p-2 rounded border-l-4 border-purple-400">
+                                        <b className="text-xs text-purple-700 block">2. 求知若渴 (積極)</b>
+                                        <span className="text-xs text-slate-500">模聯社 + 自主學習藻礁議題</span>
+                                    </div>
+                                    <div className="bg-white p-2 rounded border-l-4 border-purple-400">
+                                        <b className="text-xs text-purple-700 block">3. 多元發展 (實踐)</b>
+                                        <span className="text-xs text-slate-500">救護員證照 + 身體力行環保生活</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="text-xs text-slate-500">👉 刪減冗言贅字，直接告訴教授：我有這三種特質。</p>
+                        </div>
+                    )
+                }
+            };
+
+            const getButtonStyles = (key, val) => {
+                const isActive = strategy === key;
+                const color = val.color;
+                
+                const colorMap = {
+                    amber: { active: 'bg-amber-50 border-amber-500 text-amber-900', inactive: 'hover:border-amber-300 hover:bg-amber-50' },
+                    blue: { active: 'bg-blue-50 border-blue-500 text-blue-900', inactive: 'hover:border-blue-300 hover:bg-blue-50' },
+                    emerald: { active: 'bg-emerald-50 border-emerald-500 text-emerald-900', inactive: 'hover:border-emerald-300 hover:bg-emerald-50' },
+                    purple: { active: 'bg-purple-50 border-purple-500 text-purple-900', inactive: 'hover:border-purple-300 hover:bg-purple-50' },
+                };
+
+                const theme = colorMap[color];
+
+                if (isActive) {
+                    return `${theme.active} shadow-md border-l-4`;
+                }
+                return `bg-white border border-slate-200 text-slate-500 ${theme.inactive}`;
+            };
+
+            return (
+                <div className="space-y-12 animate-fade-in">
+                    {/* Intro Section - Redesigned */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+                        <div className="bg-pink-50/50 p-6 border-b border-pink-100">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 bg-white text-pink-500 rounded-lg shadow-sm border border-pink-100">
+                                    <Compass size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-slate-800">核心任務：成為你自己的「導遊」</h3>
+                                    <p className="text-slate-600 text-base leading-relaxed mt-1">
+                                        教授面對你勾選的 10 件多元表現檔案，可能就像走進一座陌生的博物館。
+                                        <b>「多元表現綜整心得」就是那本導覽手冊。</b>
+                                        你的任務不是重新條列展品，而是告訴教授：為什麼要看這些？它們之間有什麼關聯？這整座博物館（你的高中生活）展現了什麼核心主題？
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="p-6 grid md:grid-cols-2 gap-6">
+                            {/* Left: The Constraints (Hard Rules) */}
+                            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200 h-full">
+                                <h4 className="font-bold text-slate-700 text-lg mb-4 flex items-center uppercase tracking-wider">
+                                    <span className="w-2 h-2 bg-slate-400 rounded-full mr-2"></span>
+                                    硬性規格 (基本門檻)
+                                </h4>
+                                <ul className="space-y-3">
+                                    <li className="flex items-center justify-between text-base bg-white p-3 rounded border border-slate-100">
+                                        <span className="text-slate-500">字數限制</span>
+                                        <span className="font-bold text-slate-800">約 800 字</span>
+                                    </li>
+                                    <li className="flex items-center justify-between text-base bg-white p-3 rounded border border-slate-100">
+                                        <span className="text-slate-500">圖片限制</span>
+                                        <span className="font-bold text-slate-800">至多 3 張</span>
+                                    </li>
+                                    <li className="flex items-center justify-between text-base bg-white p-3 rounded border border-slate-100">
+                                        <span className="text-slate-500">檔案格式</span>
+                                        <span className="font-bold text-slate-800">PDF</span>
+                                    </li>
+                                </ul>
+                                <p className="text-[10px] text-slate-400 mt-2 text-center">* 實際規格請務必參閱各校系簡章</p>
+                            </div>
+
+                            {/* Right: The Strategy (Soft Rules) */}
+                            <div className="bg-white rounded-xl p-5 border-2 border-pink-100 flex flex-col justify-center relative overflow-hidden h-full">
+                                <div className="absolute top-0 right-0 bg-pink-100 text-pink-600 text-xs font-bold px-3 py-1 rounded-bl-lg">關鍵心法</div>
+                                <h4 className="font-bold text-pink-600 text-sm mb-4 flex items-center uppercase tracking-wider">
+                                    <span className="w-2 h-2 bg-pink-500 rounded-full mr-2"></span>
+                                    撰寫重點
+                                </h4>
+                                <div className="space-y-4">
+                                    <div className="flex items-start">
+                                        <div className="text-rose-500 mr-3 mt-0.5"><IconBase size={20}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></IconBase></div>
+                                        <div>
+                                            <b className="text-slate-700 text-base block">拒絕流水帳</b>
+                                            <span className="text-sm text-slate-500">不要只是把「幹部、志工、社團」再抄一遍。</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <div className="text-emerald-500 mr-3 mt-0.5"><Check size={20}/></div>
+                                        <div>
+                                            <b className="text-slate-700 text-base block">強調「綜整」與「連結」</b>
+                                            <span className="text-sm text-slate-500">說明這些活動如何交織出你的「特質」與「能力」。例如：社團+志工 = 服務熱忱。</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Warning */}
+                        <div className="mx-6 mb-6 bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg flex items-start text-sm text-amber-800">
+                            <div className="text-amber-500 mr-3 mt-1 flex-shrink-0">
+                                <AlertTriangle size={24} />
+                            </div>
+                            <div>
+                                <h4 className="font-bold text-amber-800 text-sm mb-1">⚠️ 這是陷阱題！請注意</h4>
+                                <p className="text-xs text-amber-700 leading-relaxed">
+                                    許多同學會直接寫一篇通用的心得，但<b>部分科系（如 A 大法律、B 大化工）會在準備指引中列出「指定回答問題」</b>（例如：請分享一次挫折經驗）。<br/>
+                                    <span className="underline decoration-amber-500/50 decoration-2 font-bold">沒回答到這些問題，寫得再好都可能被扣分！</span>請務必先詳讀該系簡章。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Interactive Strategy Selector */}
+                    <div>
+                        <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                            <PenTool className="mr-2 text-amber-500"/> 四大撰寫策略
+                        </h3>
+                        <div className="grid md:grid-cols-4 gap-3 mb-6">
+                            {Object.entries(strategies).map(([key, val]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setStrategy(key)}
+                                    className={`p-4 rounded-xl text-left transition-all duration-200 flex flex-col items-start ${getButtonStyles(key, val)}`}
+                                >
+                                    <div className="flex items-center justify-between w-full mb-1">
+                                        <span className="font-bold text-sm">{val.title.split('：')[0]}</span>
+                                        {strategy === key && <Check size={16} className="text-current" />}
+                                    </div>
+                                    <span className="text-xs opacity-80">
+                                        {val.title.split('：')[1]}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                        <div className={`bg-white p-6 rounded-2xl shadow-sm border-t-4 min-h-[300px] transition-colors duration-300 border-${strategies[strategy].color}-500`}>
+                            <h4 className="text-lg font-bold text-slate-800 mb-1">{strategies[strategy].title}</h4>
+                            <p className="text-sm text-slate-400 mb-4">{strategies[strategy].subtitle}</p>
+                            <div className="animate-fade-in">
+                                {strategies[strategy].content}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Visual Aids Gallery */}
+                    <div>
+                        <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                            <BarChart className="mr-2 text-blue-500"/> 視覺化圖表藝廊
+                        </h3>
+                        <p className="text-sm text-slate-600 mb-6">手冊強調：善用圖表可以幫助教授快速抓到重點。以下是三種推薦的圖表形式：</p>
+                        
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {/* Card 1: Tree Diagram */}
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-md transition">
+                                <div className="h-52 bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden">
+                                    {/* CSS Drawing of Tree Diagram */}
+                                    <div className="flex items-center gap-2 scale-110 group-hover:scale-125 transition-transform">
+                                        <div className="bg-slate-800 text-white text-[10px] p-2 rounded">個人特質</div>
+                                        <div className="h-0.5 w-4 bg-slate-300"></div>
+                                        <div className="flex flex-col gap-2">
+                                            <div className="bg-blue-100 text-blue-800 text-[10px] p-1 rounded border border-blue-200">領導力</div>
+                                            <div className="bg-emerald-100 text-emerald-800 text-[10px] p-1 rounded border border-emerald-200">助人特質</div>
+                                            <div className="bg-amber-100 text-amber-800 text-[10px] p-1 rounded border border-amber-200">科學探究</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="font-bold text-slate-700 text-lg mb-1">樹狀圖</h4>
+                                    <p className="text-xs text-slate-600">將「能力」連結到具體的「經歷」。例如：領導力 -> 連到 -> 班長、畢冊委員。</p>
+                                </div>
+                            </div>
+
+                            {/* Card 2: Radar Chart */}
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-md transition">
+                                <div className="h-52 bg-slate-50 flex items-center justify-center p-4">
+                                    {/* CSS Drawing of Radar Chart */}
+                                    <div className="relative w-24 h-24 scale-110 group-hover:scale-125 transition-transform">
+                                        <svg viewBox="0 0 100 100" className="w-full h-full">
+                                            <polygon points="50,10 90,50 50,90 10,50" fill="none" stroke="#cbd5e1" strokeWidth="1"/>
+                                            <polygon points="50,25 75,50 50,75 25,50" fill="none" stroke="#cbd5e1" strokeWidth="1"/>
+                                            <polygon points="50,15 80,50 50,80 30,50" fill="rgba(59, 130, 246, 0.2)" stroke="#3b82f6" strokeWidth="2"/>
+                                        </svg>
+                                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full text-[10px] text-slate-500">溝通</div>
+                                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full text-[10px] text-slate-500">實作</div>
+                                        <div className="absolute left-0 top-1/2 -translate-x-full -translate-y-1/2 text-[10px] text-slate-500 mr-1">同理</div>
+                                        <div className="absolute right-0 top-1/2 translate-x-full -translate-y-1/2 text-[10px] text-slate-500 ml-1">外語</div>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="font-bold text-slate-700 text-lg mb-1">雷達圖</h4>
+                                    <p className="text-xs text-slate-600">展示多面向的軟硬實力分佈。適合職治、護理等重視多元特質的科系。</p>
+                                </div>
+                            </div>
+
+                            {/* Card 3: Timeline/Table */}
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-md transition">
+                                <div className="h-52 bg-slate-50 flex items-center justify-center p-4">
+                                    {/* CSS Drawing of Table/Timeline */}
+                                    <div className="w-32 space-y-2 scale-110 group-hover:scale-125 transition-transform">
+                                        <div className="flex gap-1">
+                                            <div className="w-8 h-4 bg-amber-200 rounded"></div>
+                                            <div className="flex-1 h-4 bg-slate-200 rounded"></div>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            <div className="w-8 h-4 bg-amber-300 rounded"></div>
+                                            <div className="flex-1 h-4 bg-slate-200 rounded"></div>
+                                        </div>
+                                        <div className="flex gap-1">
+                                            <div className="w-8 h-4 bg-amber-400 rounded"></div>
+                                            <div className="flex-1 h-4 bg-slate-200 rounded"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="p-4">
+                                    <h4 className="font-bold text-slate-700 text-lg mb-1">時間軸/甘特圖</h4>
+                                    <p className="text-sm text-slate-600">呈現高一到高三的成長軌跡。例如：從「啟蒙」到「探索」再到「奠基」。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Ch5: 常見 Q&A
+        const Chapter5 = () => {
+            const qaList = [
+                {
+                    q: "審查資料準備指引中所列的內容是否全部都要具備？",
+                    a: "不用！大學審查是「綜合評量」，並非逐項計分。\n\n學系列出的項目是為了讓同學有準備方向，並非「檢查清單」。如果你無法具備所有項目，只需挑選出較完整、最有代表性的作品即可。重點是呈現出你的「能力」、「特質」與「學習熱忱」。",
+                    tag: "綜合評量"
+                },
+                {
+                    q: "歷年製作的檔案與未來申請的學系沒有相關性怎麼辦？",
+                    a: "別擔心！學系重視的是「核心素養能力」，這些能力是跨領域通用的。\n\n例如「解決問題」、「邏輯推理」、「團隊合作」等能力，無論在理組或文組都同樣重要。建議在自述中清楚說明這些作品如何培養了你的通用能力，以及這些能力如何應用於你想申請的科系。",
+                    tag: "跨域素養"
+                },
+                {
+                    q: "非個人獨自完成的小組作品如何呈現？",
+                    a: "重點在於區分「個人貢獻」與「團體成果」。\n\n建議：\n1. 在檔案中附上詳細的分工表，具體說明你負責的部分。\n2. 在自述中補充說明你在團隊中的角色（領導者/協調者/執行者）。\n3. 描述合作中遇到的困難與解決方式，這反而是展現軟實力的機會。",
+                    tag: "團隊合作"
+                },
+                {
+                    q: "高三才決定志向（定向較晚）或轉換跑道的同學如何撰寫？",
+                    a: "誠實呈現探索與轉折的過程，反而是亮點！教授看重的是「動機」與「定性」。\n\n說明為何改變？（發現了什麼新興趣？）以及舊領域的學習如何成為養分？（例如：從理組轉文組，但具備了邏輯分析能力）。這證明了你不是盲目跟風，而是經過深思熟慮。",
+                    tag: "定向探索"
+                },
+                {
+                    q: "只有課堂作業或考試成績，沒有特殊的競賽或活動經驗怎麼辦？",
+                    a: "回歸校內學習才是正途！\n\n教育部與大學端都強調「重視校內課程」。一份深入探討、有個人觀點的課堂報告，比參加了一堆營隊卻說不出學到什麼的證明更有價值。試著挖掘課堂作業背後的「學習歷程」與「反思」，展現你對知識的好奇心。",
+                    tag: "校內學習"
+                },
+                {
+                    q: "檔案內容有錯誤或不完美，會被扣分嗎？",
+                    a: "不一定。重點是「如何面對錯誤」。\n\n如果你在自述中說明了這個錯誤發生的原因，以及你後來如何修正、從中學到了什麼（試錯精神），這反而能展現你的「反思能力」與「解決問題能力」，將扣分變加分。",
+                    tag: "試錯精神"
+                },
+                {
+                    q: "教授真的會認真看備審資料嗎？",
+                    a: "會的！大學招生有嚴謹的程序。\n\n通常會有「差分檢核」機制（多位教授評分，若分數落差過大需重新檢視）以及事前共識會議。為了幫助教授在有限時間內看到你的亮點，請務必撰寫「摘要」，並善用標題與排版（粗體、圖表）。",
+                    tag: "審查機制"
+                }
+            ];
+            
+            return (
+                <div className="space-y-6 animate-fade-in">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mb-8">
+                        <div className="flex items-center mb-4">
+                             <div className="p-3 bg-amber-100 text-amber-600 rounded-xl mr-4"><HelpCircle size={28}/></div>
+                             <div>
+                                <h3 className="text-2xl font-bold text-slate-800">常見問題集 (Q&A)</h3>
+                                <p className="text-slate-500 text-sm mt-1">針對高中生最困惑的 7 大難題，提供權威解答。</p>
+                             </div>
+                        </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        {qaList.map((item, index) => (
+                            <QAItem key={index} question={item.q} answer={item.a} tag={item.tag} />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Ch6: 篩選機制 (完整移植版 - Updated with Scenario C Title Change)
+        const Chapter6 = () => {
+            const [scenarioKey, setScenarioKey] = useState('A');
+            const [step, setStep] = useState(0);
+            const [showTerm, setShowTerm] = useState(null);
+
+            // 完整版的情境資料
+            const scenariosData = {
+                A: {
+                    id: 'A',
+                    name: '情境 A：全部都不同倍率',
+                    theme: 'purple',
+                    steps: [
+                        {
+                            title: "初始狀態",
+                            desc: "A 學系招生名額 4 人。共有 45 人報名且通過「檢定」門檻。本系篩選規則：社會(6)、英文(4)、國文(3)",
+                            math: "45 人參賽",
+                            pool: 45,
+                            icon: <Users size={40}/>,
+                            highlight: "neutral",
+                            status: Array(45).fill('active'),
+                            highlightColor: "bg-slate-400"
+                        },
+                        {
+                            title: "第一關：篩選倍率 6 (社會)",
+                            desc: "倍率由大到小。首先篩選社會科，倍率 6。從 45 人中取前 24 名進入下一階段。",
+                            math: "4 (名額) x 6 (倍率) = 24 人",
+                            pool: 24,
+                            icon: <Filter size={40}/>,
+                            highlight: "blue",
+                            status: Array(45).fill(0).map((_, i) => i < 24 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-blue-500"
+                        },
+                        {
+                            title: "第二關：篩選倍率 4 (英文)",
+                            desc: "接著篩選倍率次大的英文科，倍率 4。從剩下的 24 人中再篩出 16 人。",
+                            math: "4 (名額) x 4 (倍率) = 16 人",
+                            pool: 16,
+                            icon: <Filter size={40}/>,
+                            highlight: "purple",
+                            status: Array(45).fill(0).map((_, i) => i < 16 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-purple-500"
+                        },
+                        {
+                            title: "第三關：篩選倍率 3 (國文)",
+                            desc: "最後篩選倍率 3 的國文科。預計選出 12 人。這次第 12 名與第 13 名分數不同，沒有同分問題！",
+                            math: "4 (名額) x 3 (倍率) = 12 人",
+                            pool: 12,
+                            note: "✅ 完美切分！不需要進入超額篩選。",
+                            icon: <Filter size={40}/>,
+                            highlight: "fuchsia",
+                            status: Array(45).fill(0).map((_, i) => i < 12 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-fuchsia-500"
+                        },
+                        {
+                            title: "最終結果",
+                            desc: "篩選結束，精準產生 12 位候選人進入第二階段面試。",
+                            math: "最終 12 人",
+                            pool: 12,
+                            icon: <Check size={40}/>,
+                            highlight: "emerald",
+                            isFinal: true,
+                            status: Array(45).fill(0).map((_, i) => i < 12 ? 'final' : 'eliminated'),
+                            highlightColor: "bg-emerald-500"
+                        }
+                    ]
+                },
+                B: {
+                    id: 'B',
+                    name: '情境 B：有部份相同倍率',
+                    theme: 'amber',
+                    steps: [
+                        {
+                            title: "初始狀態",
+                            desc: "B 學系招生名額 5 人。共有 60 人報名且通過「檢定」門檻。本系倍率規則：英文(5)、數學B(3)、社會(3)。",
+                            math: "60 人參賽",
+                            pool: 60,
+                            icon: <Users size={40}/>,
+                            highlight: "neutral",
+                            status: Array(60).fill('active'),
+                            highlightColor: "bg-slate-400"
+                        },
+                        {
+                            title: "第一關：篩選倍率 5 (英文)",
+                            desc: "倍率由大到小篩選。英文倍率 5 最大，優先篩選。從 60 人中取前 25 名。",
+                            math: "5 (名額) x 5 (倍率) = 25 人",
+                            pool: 25,
+                            icon: <Filter size={40}/>,
+                            highlight: "blue",
+                            status: Array(60).fill(0).map((_, i) => i < 25 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-blue-500"
+                        },
+                        {
+                            title: "第二關：篩選倍率 3 (數學B ＋ 社會)",
+                            desc: (
+                                <div>
+                                    <p className="mb-2">接下來要篩倍率 3 的科目。但發現 <b>數學B</b> 與 <b>社會</b> 的倍率都是 3！</p>
+                                    <p className="text-amber-300 font-bold bg-amber-900/30 p-2 rounded border border-amber-700/50">
+                                        💡 規則：倍率相同時，需將科目級分「加總」後進行排序篩選。
+                                    </p>
+                                </div>
+                            ),
+                            math: "5 (名額) x 3 (倍率) = 15 人",
+                            pool: 15,
+                            note: "此刻不是單比數學或單比社會，而是比「數學B+社會」的總和！",
+                            icon: <Calculator size={40}/>,
+                            highlight: "amber",
+                            status: Array(60).fill(0).map((_, i) => i < 15 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-amber-500"
+                        },
+                        {
+                            title: "最終結果",
+                            desc: "經由加總比序後，順利選出前 15 名考生（假設無同分情況）。",
+                            math: "最終 15 人",
+                            pool: 15,
+                            icon: <Check size={40}/>,
+                            highlight: "emerald",
+                            isFinal: true,
+                            status: Array(60).fill(0).map((_, i) => i < 15 ? 'final' : 'eliminated'),
+                            highlightColor: "bg-emerald-500"
+                        }
+                    ]
+                },
+                C: {
+                    id: 'C',
+                    name: '情境 C：超額篩選',
+                    theme: 'indigo',
+                    steps: [
+                        {
+                            title: "初始狀態", // Changed from "初始狀態：報名截止"
+                            desc: "C 學系招生名額 3 人。共有 50 人報名且通過「檢定」門檻。本系篩選規則：國文(8)、國英自(5)、數學A(3)。",
+                            math: "50 人參賽",
+                            pool: 50,
+                            icon: <Users size={40}/>,
+                            highlight: "neutral",
+                            status: Array(50).fill('active'),
+                            highlightColor: "bg-slate-400"
+                        },
+                        {
+                            title: "第一關：篩選倍率 8 (國文)",
+                            desc: "首先篩選倍率最大的科目。國文倍率 8，代表要選出 3 x 8 = 24 人進入下一關。",
+                            math: "3 (名額) x 8 (倍率) = 24 人",
+                            pool: 24,
+                            icon: <Filter size={40}/>,
+                            highlight: "blue",
+                            status: Array(50).fill(0).map((_, i) => i < 24 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-blue-500"
+                        },
+                        {
+                            title: "第二關：篩選倍率 5 (國英自級分總和)",
+                            desc: "接著篩選倍率次大的。國英自級分總和倍率 5，從剛才的 24 人中，再篩出 15 人。",
+                            math: "3 (名額) x 5 (倍率) = 15 人",
+                            pool: 15,
+                            icon: <Filter size={40}/>,
+                            highlight: "indigo",
+                            status: Array(50).fill(0).map((_, i) => i < 15 ? 'active' : 'eliminated'),
+                            highlightColor: "bg-indigo-500"
+                        },
+                        {
+                            title: "第三關：篩選倍率 3 (數學A)",
+                            desc: "最後篩選倍率最小的。數學A倍率 3，預計選出 9 人。但是...",
+                            math: "3 (名額) x 3 (倍率) = 預計 9 人",
+                            pool: 13,
+                            note: "⚠️ 發生同分！第 9 名到第 13 名數學A分數一樣，無法切分，通通暫時保留。",
+                            icon: <div className="animate-bounce text-rose-500"><AlertTriangle size={40}/></div>,
+                            highlight: "rose",
+                            isTie: true,
+                            status: Array(50).fill(0).map((_, i) => {
+                                if (i < 8) return 'active'; 
+                                if (i >= 8 && i <= 12) return 'tie'; 
+                                return 'eliminated';
+                            }),
+                            highlightColor: "bg-rose-500"
+                        },
+                        {
+                            title: "最終關：超額篩選",
+                            desc: (
+                                <div className="space-y-2">
+                                    <p>因同分導致人數 (13人) 超過預計 (9人)，進入「超額篩選」延長賽！依簡章規定順序比拚：</p>
+                                    <ul className="list-none space-y-1 bg-slate-800/50 p-3 rounded-lg text-sm border border-slate-600">
+                                        <li className="flex items-center"><span className="w-5 h-5 rounded-full bg-slate-600 text-xs flex items-center justify-center mr-2">1</span> 比 <span className="text-white font-bold mx-1">國英數A自總級分</span> : 剔除 1 人</li>
+                                        <li className="flex items-center"><span className="w-5 h-5 rounded-full bg-slate-600 text-xs flex items-center justify-center mr-2">2</span> 比 <span className="text-white font-bold mx-1">國文級分</span> : 剔除 1 人</li>
+                                        <li className="flex items-center"><span className="w-5 h-5 rounded-full bg-slate-600 text-xs flex items-center justify-center mr-2">3</span> 比 <span className="text-white font-bold mx-1">英文級分</span> : 同分無法剔除</li>
+                                    </ul>
+                                </div>
+                            ),
+                            math: "比序後篩至 11 人",
+                            pool: 11,
+                            note: "✅ 最終 11 人進入二階面試 (比預計多 2 人，因為比到最後一項還是同分，只能增額錄取)。",
+                            icon: <Check size={40}/>,
+                            highlight: "emerald",
+                            isFinal: true,
+                            status: Array(50).fill(0).map((_, i) => i < 11 ? 'final' : 'eliminated'),
+                            highlightColor: "bg-emerald-500"
+                        }
+                    ]
+                }
+            };
+
+            // 完整版的名詞解釋
+            const terms = {
+                multiplier: {
+                    title: "倍率篩選",
+                    content: "這是一個「漏斗」機制。大學會設定不同科目的倍率（例如：國文 8 倍、英文 3 倍）。篩選順序是從「高倍率」科目開始篩，一路篩到「低倍率」科目，逐步縮小人數範圍，直到剩下預計甄試人數（通常是招生名額的 3 倍）。"
+                },
+                sameMultiplier: {
+                    title: "倍率相同怎麼辦？",
+                    content: "這是很多人的盲點！如果一個系有兩科倍率一樣（例如數學 3、社會 3），並不是分開篩兩次，也不是隨機選一個，而是將這兩科的級分「相加」變成一個組合分數，用這個總分來進行篩選。"
+                },
+                tie: {
+                    title: "同分參酌",
+                    content: "在前面的篩選過程中，如果遇到該階段最後一名有多人分數相同（同級分），原則上是「通通錄取」進入下一關。但如果在「最後一關」還是同分且人數過多，就會進入超額篩選程序。"
+                },
+                excess: {
+                    title: "超額篩選",
+                    content: "當倍率篩選進行到最後一步，如果因為「考生同分」導致通過的人數超過了預計人數，就會啟動「超額篩選」。這時候會依序比拼特定科目的級分（例如：先比總級分，再比國文...），直到人數降至標準，或比無可比為止。"
+                }
+            };
+
+            const currentScenario = scenariosData[scenarioKey];
+            const currentStepData = currentScenario.steps[step];
+
+            // Change scenario helper
+            const changeScenario = (key) => {
+                setStep(0);
+                setScenarioKey(key);
+            };
+
+            // Background blob animation helper
+            const getBackgroundBlobs = () => {
+                switch(scenarioKey) {
+                    case 'A': return (
+                        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                            <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600 rounded-full blur-[100px] opacity-20 -mr-20 -mt-20 transition-all duration-1000"></div>
+                            <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-600 rounded-full blur-[100px] opacity-20 -ml-20 -mb-20 transition-all duration-1000"></div>
+                        </div>
+                    );
+                    case 'B': return (
+                        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                            <div className="absolute top-0 right-0 w-96 h-96 bg-amber-600 rounded-full blur-[100px] opacity-20 -mr-20 -mt-20 transition-all duration-1000"></div>
+                            <div className="absolute bottom-0 left-0 w-96 h-96 bg-orange-600 rounded-full blur-[100px] opacity-20 -ml-20 -mb-20 transition-all duration-1000"></div>
+                        </div>
+                    );
+                    case 'C': return (
+                        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                             <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600 rounded-full blur-[100px] opacity-20 -mr-20 -mt-20 transition-all duration-1000"></div>
+                             <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-600 rounded-full blur-[100px] opacity-20 -ml-20 -mb-20 transition-all duration-1000"></div>
+                        </div>
+                    );
+                    default: return null;
+                }
+            };
+
+            return (
+                <div className="space-y-10 animate-fade-in relative">
+                    
+                    {/* Terminology Section */}
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 mt-6">
+                        <div className="flex flex-col md:flex-row md:items-start justify-between mb-8">
+                            <div className="max-w-2xl">
+                                <h3 className="text-xl md:text-2xl font-bold text-indigo-600 mb-4 flex items-center">
+                                    <Filter className="mr-3" size={28}/> 
+                                    篩選機制名詞解密
+                                </h3>
+                                <p className="text-slate-600 text-sm leading-relaxed">
+                                    這些名詞聽起來很複雜，其實邏輯很簡單。把它想像成一場<b>「過五關斬六將」</b>的比賽：
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-3">
+                            {Object.entries(terms).map(([key, val]) => (
+                                <button 
+                                    key={key}
+                                    onClick={() => setShowTerm(showTerm === key ? null : key)}
+                                    className={`w-full p-4 rounded-xl border-2 text-left transition-all relative ${showTerm === key ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-100 hover:border-indigo-200 hover:bg-white'}`}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center">
+                                            <div className={`p-2 rounded-full mr-3 ${showTerm === key ? 'bg-indigo-200 text-indigo-700' : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-600'}`}>
+                                                <Info size={18}/>
+                                            </div>
+                                            <span className={`text-lg md:text-xl font-bold ${showTerm === key ? 'text-indigo-900' : 'text-slate-700'}`}>
+                                                {val.title}
+                                            </span>
+                                        </div>
+                                        <ChevronDown 
+                                            size={20} 
+                                            className={`text-slate-400 transition-transform duration-300 ${showTerm === key ? 'rotate-180 text-indigo-500' : ''}`}
+                                        />
+                                    </div>
+                                    
+                                    <div 
+                                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                                            showTerm === key ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
+                                        }`}
+                                    >
+                                        <div className="text-sm text-slate-600 leading-relaxed pl-[3rem] pr-2 pt-1 border-t border-indigo-200/50 mt-2">
+                                            {val.content}
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* The Simulator */}
+                    <div className="bg-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-700 min-h-[600px]">
+                        {/* Background Blobs based on theme */}
+                        {getBackgroundBlobs()}
+
+                        <div className="relative z-10">
+                            {/* Scenario Switcher Tabs */}
+                            <div className="flex flex-col md:flex-row justify-center mb-8 bg-slate-800/50 p-1.5 rounded-2xl max-w-2xl mx-auto backdrop-blur-sm border border-slate-700 gap-2 md:gap-0">
+                                {Object.values(scenariosData).map((sc) => (
+                                    <button
+                                        key={sc.id}
+                                        onClick={() => changeScenario(sc.id)}
+                                        className={`flex-1 min-w-[120px] py-2.5 px-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-300 ${
+                                            scenarioKey === sc.id 
+                                            ? `bg-${sc.theme}-500 text-white shadow-lg shadow-${sc.theme}-500/30` 
+                                            : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
+                                        }`}
+                                    >
+                                        {sc.name}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+                                {/* Left: Control & Narrative */}
+                                <div className="space-y-6 md:space-y-8 order-2 lg:order-1">
+                                    <div className={`flex items-center space-x-3 text-${currentScenario.theme}-300 font-bold tracking-wider`}>
+                                        <span className={`bg-${currentScenario.theme}-500/20 px-3 py-1 rounded text-sm border border-${currentScenario.theme}-500/30`}>SIMULATOR</span>
+                                        <span>{currentScenario.name.split('：')[0]} 篩選實況</span>
+                                    </div>
+                                    
+                                    <div className="min-h-[140px]">
+                                        <h4 className="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-4">
+                                            <span className={`w-10 h-10 rounded-full flex items-center justify-center text-lg bg-${currentStepData.highlight}-500 shadow-lg shadow-${currentStepData.highlight}-500/50 flex-shrink-0 transition-colors duration-500`}>
+                                                {step + 1}
+                                            </span>
+                                            {currentStepData.title}
+                                        </h4>
+                                        <div className="text-slate-300 text-base md:text-lg leading-relaxed">{currentStepData.desc}</div>
+                                    </div>
+
+                                    <div className="bg-slate-800/80 backdrop-blur p-5 md:p-6 rounded-2xl border border-slate-600">
+                                        <div className="text-sm text-slate-400 mb-2 uppercase font-bold tracking-wide">當前計算公式</div>
+                                        <div className="text-2xl md:text-3xl font-mono font-bold text-emerald-400 break-words">
+                                            {currentStepData.math}
+                                        </div>
+                                        {currentStepData.note && (
+                                            <div className={`mt-4 pt-4 border-t border-slate-600 text-sm md:text-base flex items-start p-3 rounded-lg -mx-2 -mb-2 
+                                                ${scenarioKey === 'B' && step === 2 ? 'bg-amber-900/40 text-amber-200' : ''}
+                                                ${scenarioKey === 'C' && step === 3 ? 'bg-rose-900/20 text-rose-300' : ''}
+                                                ${scenarioKey === 'A' && step === 3 ? 'bg-emerald-900/30 text-emerald-300' : ''}
+                                            `}>
+                                                {scenarioKey === 'A' && step === 3 ? <Check size={20} className="mr-3 mt-1 flex-shrink-0"/> : <AlertTriangle size={20} className="mr-3 mt-1 flex-shrink-0"/>}
+                                                {currentStepData.note}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="flex gap-4 pt-2">
+                                        <button 
+                                            disabled={step === 0}
+                                            onClick={() => setStep(s => Math.max(0, s - 1))}
+                                            className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-base font-bold transition-colors border border-slate-600 w-1/3"
+                                        >
+                                            上一步
+                                        </button>
+                                        <button 
+                                            onClick={() => setStep(s => s === currentScenario.steps.length - 1 ? 0 : s + 1)}
+                                            className={`flex-1 px-8 py-3 rounded-xl bg-${currentScenario.theme}-600 hover:bg-${currentScenario.theme}-500 text-white text-lg font-bold transition-all shadow-lg hover:shadow-${currentScenario.theme}-500/40 flex items-center justify-center group`}
+                                        >
+                                            {step === currentScenario.steps.length - 1 ? "重新開始演練" : "下一步"} 
+                                            {step !== currentScenario.steps.length - 1 && <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform"/>}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Right: Visual Funnel (Grid) */}
+                                <div className="bg-slate-800/40 rounded-2xl p-6 md:p-10 flex flex-col items-center justify-center border border-slate-700/50 min-h-[300px] md:min-h-[500px] order-1 lg:order-2">
+                                    
+                                    <div className="flex justify-between w-full text-xs text-slate-500 mb-4 px-2 font-mono uppercase tracking-widest">
+                                        <span>High Score</span>
+                                        <span>Low Score</span>
+                                    </div>
+
+                                    {/* The Grid */}
+                                    <div className="flex flex-wrap gap-1.5 md:gap-2 justify-start content-start transition-all duration-500" style={{maxWidth: '400px'}}>
+                                        {currentStepData.status.map((status, i) => {
+                                            let style = "bg-slate-700 opacity-20 scale-75"; // eliminated
+                                            if (status === 'active') style = `${currentStepData.highlightColor.replace('bg-', 'bg-')} shadow-[0_0_10px_rgba(255,255,255,0.3)] scale-100`;
+                                            if (status === 'tie') style = "bg-rose-500 animate-pulse scale-110 ring-2 ring-rose-300/50 z-10";
+                                            if (status === 'final') style = "bg-emerald-400 scale-100 shadow-[0_0_15px_rgba(52,211,153,0.6)]";
+
+                                            return (
+                                                <div 
+                                                    key={i} 
+                                                    className={`w-3 h-3 md:w-4 md:h-4 rounded-full transition-all duration-700 ease-in-out ${style}`}
+                                                    title={`考生 ${i+1}`}
+                                                ></div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <div className="text-center mt-8">
+                                        <div className="text-slate-400 text-sm md:text-base mb-2 uppercase tracking-widest font-bold">剩餘候選人</div>
+                                        <div className="text-5xl md:text-7xl font-black text-white tracking-tighter tabular-nums drop-shadow-2xl">
+                                            {currentStepData.pool}
+                                            <span className="text-lg md:text-2xl font-medium text-slate-500 ml-3">人</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Legend */}
+                                    <div className="flex gap-4 mt-6 text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-wider">
+                                        <div className="flex items-center"><div className="w-2 h-2 rounded-full bg-white mr-2 shadow-[0_0_5px_white]"></div>通過</div>
+                                        <div className="flex items-center"><div className="w-2 h-2 rounded-full bg-slate-700 mr-2"></div>淘汰</div>
+                                        {currentStepData.isTie && <div className="flex items-center text-rose-300"><div className="w-2 h-2 rounded-full bg-rose-500 mr-2 animate-pulse"></div>同分關鍵</div>}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Main App ---
+        const App = () => {
+            const [activeTab, setActiveTab] = useState(1);
+
+            const tabs = [
+                { id: 1, label: "審查原則" },
+                { id: 2, label: "勾選策略" },
+                { id: 3, label: "自述撰寫" },
+                { id: 4, label: "多元綜整" },
+                { id: 5, label: "常見 Q&A" },
+                { id: 6, label: "篩選機制" },
+            ];
+
+            return (
+                <div className="min-h-screen pb-10">
+                    <header className="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50 shadow-sm">
+                        <div className="max-w-5xl mx-auto px-4 py-3">
+                            <div className="flex items-center space-x-2 mb-3">
+                                <BookOpen className="h-6 w-6 text-amber-600" />
+                                <h1 className="text-sm md:text-xl font-bold text-slate-800">作伙學 | 大學申請入學第二階段準備指南</h1>
+                            </div>
+                            <div className="flex space-x-2 overflow-x-auto hide-scrollbar">
+                                {tabs.map((tab) => (
+                                    <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${activeTab === tab.id ? 'bg-amber-100 text-amber-700 font-bold border border-amber-200 shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-4xl mx-auto p-4 md:p-8">
+                        <div className="tab-content">
+                            {activeTab === 1 && <Chapter1 />}
+                            {activeTab === 2 && <Chapter2 />}
+                            {activeTab === 3 && <Chapter3 />}
+                            {activeTab === 4 && <Chapter4 />}
+                            {activeTab === 5 && <Chapter5 />}
+                            {activeTab === 6 && <Chapter6 />}
+                        </div>
+                    </main>
+
+                    <footer className="border-t mt-12 pt-8 text-center text-slate-400 text-xs pb-8">
+                        製作者：楊小山 CHY
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
